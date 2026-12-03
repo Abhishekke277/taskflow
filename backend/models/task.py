@@ -20,8 +20,9 @@ class Task(Base):
 
     completed = Column(Boolean, nullable=False, default=False)
 
-    # Foreign key referencing projects.id
-    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
+    # Foreign key referencing projects.id — index added so that the
+    # JOIN in get_tasks_for_owner() does not full-scan this table.
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False, index=True)
 
     # Many tasks belong to one project
     project = relationship("Project", back_populates="tasks")

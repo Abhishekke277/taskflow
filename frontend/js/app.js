@@ -334,20 +334,24 @@ function formatErrorDetail(detail) {
  */
 function setButtonLoading(button, isLoading, extras = [], container = null) {
   // --- submit button ---
+  // ── Layer 1: disable / re-enable the submit button ──
   const textEl    = button.querySelector(".btn-text");
   const spinnerEl = button.querySelector(".btn-spinner");
 
-  button.disabled = isLoading;
-  if (textEl)    textEl.hidden    = isLoading;
-  if (spinnerEl) spinnerEl.hidden = !isLoading;
+  button.disabled = isLoading;  // true = locked, false = released
+  if (textEl)    textEl.hidden    = isLoading; // hide label text
+  if (spinnerEl) spinnerEl.hidden = !isLoading;  // show spinner ring
+
 
   // --- extra form controls ---
+  // ── Layer 2: disable / re-enable every form field in the extras array ──
   for (const el of extras) {
     if (!el) continue;           // guard against null refs (e.g. missing IDs)
     el.disabled = isLoading;
   }
 
   // --- optional container pointer-events lock ---
+  // ── Layer 3: freeze the parent container with pointer-events ──
   if (container) {
     container.style.pointerEvents = isLoading ? "none" : "";
   }
@@ -370,12 +374,17 @@ function setButtonLoading(button, isLoading, extras = [], container = null) {
  * @param {HTMLElement|null}   [container=null]
  */
 async function withLoading(button, asyncFn, extras = [], container = null) {
-  setButtonLoading(button, true, extras, container);
+  setButtonLoading(button, true, extras, container);  // lock everything
   try {
-    await asyncFn();
+    await asyncFn();   // run the API call
   } finally {
-    setButtonLoading(button, false, extras, container);
+    setButtonLoading(button, false, extras, container); // ALWAYS unlock
   }
+    // finally runs on:
+  //   ✓ successful response
+  //   ✓ API error (4xx / 5xx)
+  //   ✓ network exception (fetch throws)
+  //   ✓ any other thrown exception
 }
 
 // ── Task card builders ──
