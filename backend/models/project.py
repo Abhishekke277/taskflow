@@ -9,8 +9,9 @@ class Project(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, nullable=False)
 
-    # Foreign key referencing users.id
-    owner_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    # Foreign key referencing users.id — index added so that
+    # "fetch all projects for user X" does not full-scan this table.
+    owner_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
 
     # Many projects belong to one user
     owner = relationship("User", back_populates="projects")
